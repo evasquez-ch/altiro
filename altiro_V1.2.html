@@ -1,0 +1,2135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="theme-color" content="#0A0A0A" />
+  <meta name="description" content="Altiro — Comparte el viaje con tus vecinos de Lampa" />
+  <title>Altiro 🚗</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0A0A0A;
+      --surface: #141414;
+      --surface2: #1E1E1E;
+      --border: #2A2A2A;
+      --accent: #E8FF47;
+      --accent2: #FF6B35;
+      --text: #F5F5F0;
+      --muted: #888;
+      --radius: 16px;
+      --font-display: 'Outfit', sans-serif;
+      --font-body: 'Space Grotesk', sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── SCREENS ── */
+    .screen { display: none; min-height: 100vh; flex-direction: column; }
+    .screen.active { display: flex; }
+
+    /* ── SPLASH ── */
+    #splash {
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+      position: relative;
+      overflow: hidden;
+    }
+    #splash::before {
+      content: '';
+      position: absolute;
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(232,255,71,0.15) 0%, transparent 70%);
+      top: -100px; left: -100px;
+      animation: pulse 4s ease-in-out infinite;
+    }
+    #splash::after {
+      content: '';
+      position: absolute;
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(255,107,53,0.1) 0%, transparent 70%);
+      bottom: -80px; right: -80px;
+      animation: pulse 4s ease-in-out infinite 2s;
+    }
+    @keyframes pulse {
+      0%,100% { transform: scale(1); opacity: 0.6; }
+      50% { transform: scale(1.2); opacity: 1; }
+    }
+    .splash-content {
+      text-align: center;
+      z-index: 1;
+      animation: fadeUp 0.8s ease both;
+      padding: 0 32px;
+      width: 100%;
+      max-width: 380px;
+    }
+    .logo-mark {
+      width: 80px; height: 80px;
+      background: var(--accent);
+      border-radius: 24px;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 24px;
+      font-size: 36px;
+      transform: rotate(-5deg);
+      box-shadow: 0 0 40px rgba(232,255,71,0.3);
+    }
+    .logo-text {
+      font-family: var(--font-display);
+      font-size: 52px;
+      font-weight: 800;
+      letter-spacing: -2px;
+      line-height: 1;
+      color: var(--text);
+    }
+    .logo-text span { color: var(--accent); }
+    .tagline {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 16px;
+      letter-spacing: 0.02em;
+    }
+
+    /* ── ROLE CARDS ── */
+    .role-cards {
+      margin-top: 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      width: 100%;
+    }
+    .role-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px 20px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .role-card:active { transform: scale(0.97); }
+    .role-card.chofer-card { border-color: rgba(232,255,71,0.3); }
+    .role-card.chofer-card:hover { border-color: var(--accent); background: rgba(232,255,71,0.05); }
+    .role-card.pasajero-card { border-color: rgba(255,107,53,0.3); }
+    .role-card.pasajero-card:hover { border-color: var(--accent2); background: rgba(255,107,53,0.05); }
+    .role-card-icon {
+      width: 52px; height: 52px;
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+    .chofer-card .role-card-icon { background: rgba(232,255,71,0.15); }
+    .pasajero-card .role-card-icon { background: rgba(255,107,53,0.15); }
+    .role-card-body { flex: 1; }
+    .role-card-title {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+    .chofer-card .role-card-title { color: var(--accent); }
+    .pasajero-card .role-card-title { color: var(--accent2); }
+    .role-card-desc { font-size: 13px; color: var(--muted); line-height: 1.4; }
+    .role-card-arrow { color: var(--muted); font-size: 20px; }
+
+    .splash-footer {
+      margin-top: 20px;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── COMO FUNCIONA SCREEN ── */
+    #como-funciona {
+      padding: 32px 24px 48px;
+      overflow-y: auto;
+    }
+    .cf-back {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 14px;
+      cursor: pointer;
+      margin-bottom: 32px;
+    }
+    .cf-title {
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      margin-bottom: 8px;
+    }
+    .cf-title span { color: var(--accent); }
+    .cf-sub { color: var(--muted); font-size: 15px; margin-bottom: 36px; line-height: 1.5; }
+    .cf-step {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 28px;
+      align-items: flex-start;
+    }
+    .cf-step-num {
+      width: 40px; height: 40px;
+      background: var(--accent);
+      color: #0A0A0A;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .cf-step-body {}
+    .cf-step-title { font-weight: 700; font-size: 16px; margin-bottom: 4px; }
+    .cf-step-desc { color: var(--muted); font-size: 14px; line-height: 1.5; }
+    .cf-pillar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .cf-pillar-icon { font-size: 24px; }
+    .cf-pillar-text { font-size: 14px; line-height: 1.4; }
+    .cf-pillar-text strong { display: block; font-size: 15px; margin-bottom: 2px; }
+    .cf-section-title {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 800;
+      margin: 28px 0 16px;
+      color: var(--accent);
+    }
+
+    /* ── BUTTONS ── */
+    .btn {
+      padding: 16px 24px;
+      border-radius: 14px;
+      font-family: var(--font-body);
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s ease;
+      width: 100%;
+      letter-spacing: 0.01em;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #0A0A0A;
+    }
+    .btn-primary:active { transform: scale(0.97); background: #d4eb3a; }
+    .btn-secondary {
+      background: var(--surface2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:active { transform: scale(0.97); }
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      font-size: 14px;
+      padding: 12px;
+    }
+    .btn-sm {
+      padding: 10px 18px;
+      font-size: 14px;
+      border-radius: 10px;
+      width: auto;
+    }
+    .btn-accent2 {
+      background: var(--accent2);
+      color: white;
+    }
+    .btn-danger {
+      background: transparent;
+      color: #ff4444;
+      border: 1px solid rgba(255,68,68,0.3);
+    }
+
+    /* ── TOP BAR ── */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 20px 0;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--bg);
+    }
+    .topbar-logo {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -1px;
+    }
+    .topbar-logo span { color: var(--accent); }
+    .topbar-role-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 7px 14px 7px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      color: var(--text);
+    }
+    .topbar-role-btn:active { transform: scale(0.96); }
+    .topbar-role-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .role-chofer .topbar-role-dot { background: var(--accent); }
+    .role-pasajero .topbar-role-dot { background: var(--accent2); }
+
+    /* ── ROLE SWITCHER INLINE ── */
+    .role-switcher {
+      display: flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 4px;
+      margin-bottom: 20px;
+    }
+    .role-switch-btn {
+      flex: 1;
+      padding: 10px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .role-switch-btn.active-chofer {
+      background: var(--accent);
+      color: #0A0A0A;
+    }
+    .role-switch-btn.active-pasajero {
+      background: var(--accent2);
+      color: white;
+    }
+
+    /* ── BOTTOM NAV ── */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      padding: 12px 0 20px;
+      z-index: 100;
+      transition: all 0.3s;
+    }
+    .nav-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: all 0.2s;
+      padding: 4px;
+    }
+    .nav-icon { font-size: 22px; transition: transform 0.2s; }
+    .nav-label { font-size: 11px; color: var(--muted); font-weight: 500; transition: color 0.2s; }
+    .nav-item.active .nav-label { color: var(--accent); }
+    .nav-item.active.nav-pasajero-active .nav-label { color: var(--accent2); }
+    .nav-item.active .nav-icon { transform: scale(1.1); }
+    .nav-item.hidden { display: none; }
+
+    /* ── CONTENT AREA ── */
+    .content {
+      flex: 1;
+      padding: 24px 20px 100px;
+      overflow-y: auto;
+    }
+
+    /* ── SECTION HEADER ── */
+    .section-title {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 6px;
+    }
+    .section-sub {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+
+    /* ── VIAJE CARD ── */
+    .viaje-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+    .viaje-card::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 4px;
+      background: var(--accent);
+      border-radius: 4px 0 0 4px;
+    }
+    .viaje-card.mi-viaje-card::before { background: var(--accent2); }
+    .viaje-card:active { transform: scale(0.98); border-color: var(--accent); }
+    .viaje-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 14px;
+    }
+    .viaje-hora {
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      color: var(--accent);
+      line-height: 1;
+    }
+    .viaje-precio {
+      background: var(--accent2);
+      color: white;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .viaje-ruta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .ruta-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+    .ruta-dot.dest { background: var(--accent2); }
+    .ruta-line {
+      width: 2px; height: 20px;
+      background: var(--border);
+      margin-left: 4px;
+    }
+    .ruta-info { display: flex; flex-direction: column; gap: 4px; }
+    .ruta-lugar {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .ruta-lugar.dest { color: var(--muted); font-weight: 400; }
+    .viaje-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .chofer-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .chofer-avatar {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      background: var(--surface2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+      border: 2px solid var(--border);
+    }
+    .chofer-nombre { font-size: 14px; font-weight: 500; }
+    .chofer-rating { font-size: 12px; color: var(--muted); }
+    .asientos-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* ── FORM ── */
+    .form-group { margin-bottom: 20px; }
+    .form-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+      display: block;
+    }
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 16px;
+      outline: none;
+      transition: border-color 0.2s;
+      appearance: none;
+    }
+    .form-textarea { resize: none; min-height: 80px; }
+    .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--accent); }
+    .form-input::placeholder, .form-textarea::placeholder { color: #444; }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .form-hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    /* ── ASIENTOS SELECTOR ── */
+    .asientos-grid {
+      display: flex;
+      gap: 10px;
+    }
+    .asiento-btn {
+      flex: 1;
+      padding: 14px 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+    .asiento-btn.selected {
+      background: var(--accent);
+      color: #0A0A0A;
+      border-color: var(--accent);
+    }
+
+    /* ── DETALLE MODAL ── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      z-index: 200;
+      display: none;
+      align-items: flex-end;
+      backdrop-filter: blur(4px);
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-sheet {
+      background: var(--surface);
+      border-radius: 24px 24px 0 0;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 28px 24px 40px;
+      animation: slideUp 0.3s ease;
+      position: relative;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    .modal-handle {
+      width: 40px; height: 4px;
+      background: var(--border);
+      border-radius: 4px;
+      margin: 0 auto 24px;
+    }
+    .modal-close {
+      position: absolute;
+      top: 20px; right: 20px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s;
+    }
+    .modal-close:active { background: var(--border); }
+    .modal-hora {
+      font-family: var(--font-display);
+      font-size: 56px;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: -2px;
+      line-height: 1;
+    }
+    .modal-ruta-full {
+      margin: 20px 0;
+      background: var(--surface2);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .modal-ruta-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 8px 0;
+    }
+    .modal-ruta-item + .modal-ruta-item {
+      border-top: 1px solid var(--border);
+      margin-top: 8px;
+      padding-top: 16px;
+    }
+    .modal-dot {
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+    .modal-dot.dest { background: var(--accent2); }
+    .modal-lugar { font-size: 16px; font-weight: 600; }
+    .modal-sublabel { font-size: 12px; color: var(--muted); }
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 20px 0;
+    }
+    .info-tile {
+      background: var(--surface2);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .info-tile-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+    .info-tile-value { font-size: 20px; font-weight: 700; font-family: var(--font-display); }
+    .info-tile-value.green { color: var(--accent); }
+    .info-tile-value.orange { color: var(--accent2); }
+    .whatsapp-btn {
+      background: #25D366;
+      color: white;
+      border: none;
+      border-radius: 14px;
+      padding: 18px;
+      font-family: var(--font-body);
+      font-size: 16px;
+      font-weight: 600;
+      width: 100%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: all 0.2s;
+      margin-top: 8px;
+    }
+    .whatsapp-btn:active { transform: scale(0.97); }
+
+    /* ── PERFIL ── */
+    .perfil-header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      text-align: center;
+      margin-bottom: 16px;
+      position: relative;
+    }
+    .perfil-edit-btn {
+      position: absolute;
+      top: 16px; right: 16px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 6px 12px;
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+      font-family: var(--font-body);
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    .perfil-edit-btn:active { border-color: var(--accent); color: var(--accent); }
+    .perfil-avatar {
+      width: 72px; height: 72px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 32px;
+      margin: 0 auto 12px;
+    }
+    .perfil-nombre {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 800;
+    }
+    .perfil-villa { color: var(--muted); font-size: 14px; margin-top: 4px; }
+
+    /* ── STATS ── */
+    .stats-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .stats-block-title {
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 600;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .stat-item { text-align: center; }
+    .stat-value {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 800;
+    }
+    .stat-value.yellow { color: var(--accent); }
+    .stat-value.orange { color: var(--accent2); }
+    .stat-label { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.3; }
+
+    /* ── EDIT PERFIL MODAL ── */
+    .edit-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.9);
+      z-index: 300;
+      display: none;
+      flex-direction: column;
+      overflow-y: auto;
+      backdrop-filter: blur(4px);
+    }
+    .edit-modal.open { display: flex; }
+    .edit-modal-inner {
+      background: var(--surface);
+      margin: auto 0 0;
+      border-radius: 24px 24px 0 0;
+      padding: 28px 24px 48px;
+      animation: slideUp 0.3s ease;
+      width: 100%;
+    }
+    .edit-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+    .edit-modal-title {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    /* ── ROLE SELECTOR IN PERFIL ── */
+    .perfil-role-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .perfil-role-label {
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    .role-toggle {
+      display: flex;
+      background: var(--surface2);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+    }
+    .role-toggle-btn {
+      flex: 1;
+      padding: 12px 8px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      color: var(--muted);
+    }
+    .role-toggle-btn.active-chofer {
+      background: var(--accent);
+      color: #0A0A0A;
+    }
+    .role-toggle-btn.active-pasajero {
+      background: var(--accent2);
+      color: white;
+    }
+    .role-desc-text {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 12px;
+      line-height: 1.5;
+    }
+
+    /* ── MENU ITEMS ── */
+    .menu-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .menu-item:active { border-color: var(--accent); }
+    .menu-item-left { display: flex; align-items: center; gap: 14px; }
+    .menu-item-icon {
+      width: 40px; height: 40px;
+      background: var(--surface2);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+    }
+    .menu-item-text { font-weight: 500; font-size: 15px; }
+    .menu-item-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* ── HERO BANNER ── */
+    .hero-banner {
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-banner.chofer-banner {
+      background: linear-gradient(135deg, rgba(232,255,71,0.15) 0%, rgba(232,255,71,0.05) 100%);
+      border: 1px solid rgba(232,255,71,0.2);
+    }
+    .hero-banner.pasajero-banner {
+      background: linear-gradient(135deg, rgba(255,107,53,0.12) 0%, rgba(255,107,53,0.04) 100%);
+      border: 1px solid rgba(255,107,53,0.2);
+    }
+    .hero-banner::after {
+      content: attr(data-emoji);
+      position: absolute;
+      right: -10px; bottom: -10px;
+      font-size: 80px;
+      opacity: 0.15;
+    }
+    .hero-banner h2 {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+    .hero-banner p { font-size: 13px; color: var(--muted); }
+
+    /* ── EMPTY STATE ── */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+    }
+    .empty-icon { font-size: 48px; margin-bottom: 16px; }
+    .empty-title { font-family: var(--font-display); font-size: 22px; font-weight: 800; margin-bottom: 8px; }
+    .empty-sub { color: var(--muted); font-size: 14px; line-height: 1.5; }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed;
+      bottom: 90px;
+      left: 50%; transform: translateX(-50%);
+      background: var(--accent);
+      color: #0A0A0A;
+      padding: 14px 24px;
+      border-radius: 100px;
+      font-weight: 600;
+      font-size: 14px;
+      z-index: 999;
+      opacity: 0;
+      transition: opacity 0.3s;
+      white-space: nowrap;
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; }
+
+    /* ── FILTROS ── */
+    .filtros {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .filtro-chip {
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+    .filtro-chip.active {
+      background: var(--accent);
+      color: #0A0A0A;
+      border-color: var(--accent);
+    }
+
+    /* ── PUBLICAR SUCCESS ── */
+    .success-screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 24px;
+      text-align: center;
+    }
+    .success-screen.visible { display: flex; }
+    .success-circle {
+      width: 100px; height: 100px;
+      background: var(--accent);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 48px;
+      margin-bottom: 24px;
+      animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+    @keyframes popIn {
+      from { transform: scale(0); }
+      to { transform: scale(1); }
+    }
+
+    /* ── MIS VIAJES TABS ── */
+    .mv-tabs {
+      display: flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 20px;
+      gap: 4px;
+    }
+    .mv-tab {
+      flex: 1;
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .mv-tab.active {
+      background: var(--surface2);
+      color: var(--text);
+    }
+
+    /* ── DIVIDER ── */
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 20px 0;
+    }
+
+    /* ── LOADING DOTS ── */
+    .loading-dots {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      padding: 32px;
+    }
+    .loading-dots span {
+      width: 8px; height: 8px;
+      background: var(--muted);
+      border-radius: 50%;
+      animation: bounce 1.2s infinite;
+    }
+    .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes bounce {
+      0%,80%,100% { transform: scale(0.6); opacity: 0.4; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+
+    /* ── BADGE NUEVO ── */
+    .badge-nuevo {
+      background: var(--accent);
+      color: #0A0A0A;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* ── PRIVACY NOTICE ── */
+    .privacy-notice {
+      background: rgba(255,107,53,0.08);
+      border: 1px solid rgba(255,107,53,0.2);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+    .privacy-notice strong { color: var(--accent2); }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════ -->
+<!--  SPLASH                               -->
+<!-- ══════════════════════════════════════ -->
+<div id="splash" class="screen active">
+  <div class="splash-content">
+    <div class="logo-mark">⚡</div>
+    <div class="logo-text">Al<span>tiro</span></div>
+    <p class="tagline">Comparte el viaje con tus vecinos</p>
+
+    <div class="role-cards">
+      <div class="role-card chofer-card" onclick="goToApp('chofer')">
+        <div class="role-card-icon">🚗</div>
+        <div class="role-card-body">
+          <div class="role-card-title">Soy Chofer</div>
+          <div class="role-card-desc">Tengo auto y quiero compartir el viaje con vecinos</div>
+        </div>
+        <div class="role-card-arrow">›</div>
+      </div>
+
+      <div class="role-card pasajero-card" onclick="goToApp('pasajero')">
+        <div class="role-card-icon">👋</div>
+        <div class="role-card-body">
+          <div class="role-card-title">Busco Viaje</div>
+          <div class="role-card-desc">Quiero unirme al auto de un vecino</div>
+        </div>
+        <div class="role-card-arrow">›</div>
+      </div>
+    </div>
+
+    <div class="splash-footer">
+      <button class="btn btn-ghost" onclick="showComoFunciona()">¿Cómo funciona? →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<!--  COMO FUNCIONA                        -->
+<!-- ══════════════════════════════════════ -->
+<div id="como-funciona" class="screen">
+  <div class="cf-back" onclick="hideComoFunciona()">← Volver</div>
+
+  <div class="logo-text" style="font-size:28px;margin-bottom:4px">Al<span style="color:var(--accent)">tiro</span></div>
+  <div class="cf-title">¿Cómo <span>funciona</span>?</div>
+  <p class="cf-sub">Altiro conecta vecinos de Lampa que van al mismo lugar para compartir el viaje y los costos. Sin empresa de transporte, sin lucro — solo vecinos organizándose.</p>
+
+  <div class="cf-section-title">Para choferes 🚗</div>
+
+  <div class="cf-step">
+    <div class="cf-step-num">1</div>
+    <div class="cf-step-body">
+      <div class="cf-step-title">Publica tu viaje</div>
+      <div class="cf-step-desc">Indicás tu punto de salida, destino, hora y cuántos asientos tenés disponibles.</div>
+    </div>
+  </div>
+
+  <div class="cf-step">
+    <div class="cf-step-num">2</div>
+    <div class="cf-step-body">
+      <div class="cf-step-title">Los vecinos te contactan</div>
+      <div class="cf-step-desc">Quienes quieran unirse te escriben directo por WhatsApp. Tú coordinás el punto de recogida.</div>
+    </div>
+  </div>
+
+  <div class="cf-step">
+    <div class="cf-step-num">3</div>
+    <div class="cf-step-body">
+      <div class="cf-step-title">Recuperás los costos</div>
+      <div class="cf-step-desc">Cada pasajero aporta ~$1.800 para cubrir bencina y peajes. Nada más.</div>
+    </div>
+  </div>
+
+  <div class="cf-section-title">Para pasajeros 👋</div>
+
+  <div class="cf-step">
+    <div class="cf-step-num">1</div>
+    <div class="cf-step-body">
+      <div class="cf-step-title">Busca un viaje disponible</div>
+      <div class="cf-step-desc">Ve los viajes publicados por vecinos de Lampa y filtra por hora o destino.</div>
+    </div>
+  </div>
+
+  <div class="cf-step">
+    <div class="cf-step-num">2</div>
+    <div class="cf-step-body">
+      <div class="cf-step-title">Contacta al chofer por WhatsApp</div>
+      <div class="cf-step-desc">Un botón te lleva directo a WhatsApp con un mensaje listo. Coordinan el punto de recogida.</div>
+    </div>
+  </div>
+
+  <div class="cf-step">
+    <div class="cf-step-num">3</div>
+    <div class="cf-step-body">
+      <div class="cf-step-title">Pagás tu parte y listo</div>
+      <div class="cf-step-desc">Contribuís ~$1.800 al costo del viaje. Mucho menos que el transporte público o ir solo.</div>
+    </div>
+  </div>
+
+  <div class="cf-section-title">Lo que logramos juntos 💥</div>
+
+  <div class="cf-pillar">
+    <div class="cf-pillar-icon">💸</div>
+    <div class="cf-pillar-text">
+      <strong>Menos gasto</strong>
+      El chofer recupera costos. El pasajero paga menos que la locomoción. Los dos ganan.
+    </div>
+  </div>
+  <div class="cf-pillar">
+    <div class="cf-pillar-icon">🚗</div>
+    <div class="cf-pillar-text">
+      <strong>Menos congestión</strong>
+      Cada auto compartido es un auto menos en la ruta. Si diez vecinos coordinan, son cinco autos menos saliendo.
+    </div>
+  </div>
+  <div class="cf-pillar">
+    <div class="cf-pillar-icon">⏱️</div>
+    <div class="cf-pillar-text">
+      <strong>Más tiempo</strong>
+      Menos autos en ruta = menos taco = llegar antes. 30 min al día son más de 100 horas al año devueltas.
+    </div>
+  </div>
+
+  <button class="btn btn-primary" style="margin-top:32px" onclick="hideComoFunciona()">Entendido, quiero usar Altiro ⚡</button>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<!--  APP PRINCIPAL                        -->
+<!-- ══════════════════════════════════════ -->
+<div id="app" class="screen">
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="topbar-logo">Al<span>tiro</span></div>
+    <div class="topbar-role-btn" id="topbar-role-btn" onclick="toggleRoleFromTopbar()">
+      <div class="topbar-role-dot"></div>
+      <span id="topbar-role-label">Chofer</span>
+      <span style="color:var(--muted);font-size:11px">cambiar</span>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- TAB: BUSCAR -->
+    <div id="tab-buscar" class="tab-content active">
+      <div id="hero-buscar" class="hero-banner pasajero-banner" data-emoji="🔍">
+        <h2 id="hero-buscar-title">¿Pa' dónde vas hoy?</h2>
+        <p>Viajes desde Lampa al metro y Santiago</p>
+      </div>
+
+      <div class="filtros">
+        <div class="filtro-chip active" onclick="filtrar(this,'todos')">Todos</div>
+        <div class="filtro-chip" onclick="filtrar(this,'manana')">Esta mañana</div>
+        <div class="filtro-chip" onclick="filtrar(this,'tarde')">Esta tarde</div>
+        <div class="filtro-chip" onclick="filtrar(this,'metro')">Hasta el Metro</div>
+        <div class="filtro-chip" onclick="filtrar(this,'centro')">Hasta el Centro</div>
+      </div>
+
+      <div id="viajes-list"></div>
+    </div>
+
+    <!-- TAB: PUBLICAR -->
+    <div id="tab-publicar" class="tab-content" style="display:none">
+      <div id="form-publicar">
+        <div class="section-title">Publica tu viaje</div>
+        <p class="section-sub">Tus vecinos te lo van a agradecer ⚡</p>
+
+        <div class="form-group">
+          <label class="form-label">📍 Punto de salida</label>
+          <input class="form-input" id="pub-salida" placeholder="Ej: Pasaje Las Rosas #45" type="text" />
+          <p class="form-hint">Los pasajeros coordinarán contigo el punto exacto por WhatsApp</p>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">🏁 Destino</label>
+          <select class="form-select" id="pub-destino">
+            <option value="">Selecciona destino</option>
+            <option value="Metro Neptuno">Metro Neptuno (L2)</option>
+            <option value="Metro Quilicura">Metro Quilicura (L2)</option>
+            <option value="Metro Baquedano">Metro Baquedano (L5)</option>
+            <option value="Plaza Italia">Plaza Italia</option>
+            <option value="Centro Santiago">Centro Santiago</option>
+            <option value="Alameda">Alameda</option>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">🕐 Hora</label>
+            <input class="form-input" id="pub-hora" type="time" value="07:00" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">💰 Por pasajero</label>
+            <select class="form-select" id="pub-precio">
+              <option value="1500">$1.500</option>
+              <option value="1800" selected>$1.800</option>
+              <option value="2000">$2.000</option>
+              <option value="2500">$2.500</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">💺 Asientos disponibles</label>
+          <div class="asientos-grid">
+            <button class="asiento-btn" onclick="selectAsientos(1,this)">1</button>
+            <button class="asiento-btn selected" onclick="selectAsientos(2,this)">2</button>
+            <button class="asiento-btn" onclick="selectAsientos(3,this)">3</button>
+            <button class="asiento-btn" onclick="selectAsientos(4,this)">4</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">📝 Nota para los pasajeros (opcional)</label>
+          <input class="form-input" id="pub-nota" placeholder="Ej: Paso por Villa Don Gonzalo" type="text" />
+        </div>
+
+        <div class="privacy-notice">
+          <strong>🔒 Tu WhatsApp es privado.</strong> Solo se activa cuando un pasajero presiona "Contactar" — nunca aparece visible en tu perfil ni en las tarjetas de viaje.
+        </div>
+
+        <button class="btn btn-primary" onclick="publicarViaje()" id="btn-publicar">
+          ⚡ Publicar viaje
+        </button>
+      </div>
+
+      <!-- SUCCESS STATE -->
+      <div class="success-screen" id="pub-success">
+        <div class="success-circle">✓</div>
+        <div class="section-title">¡Publicado!</div>
+        <p class="section-sub" style="margin-top:8px">Tu viaje ya aparece para tus vecinos.<br>Te escribirán por WhatsApp cuando quieran unirse.</p>
+        <button class="btn btn-primary" style="margin-top:32px;max-width:280px" onclick="resetPublicar()">Publicar otro viaje</button>
+        <button class="btn btn-ghost" onclick="switchTab('buscar')" style="margin-top:8px">Ver todos los viajes</button>
+      </div>
+    </div>
+
+    <!-- TAB: MIS VIAJES -->
+    <div id="tab-misviajes" class="tab-content" style="display:none">
+      <div class="section-title">Mis Viajes</div>
+      <p class="section-sub" id="mv-sub">Historial y próximos viajes</p>
+      <div class="mv-tabs">
+        <button class="mv-tab active" id="mv-tab-publicados" onclick="switchMvTab('publicados')">Publiqué 🚗</button>
+        <button class="mv-tab" id="mv-tab-tomados" onclick="switchMvTab('tomados')">Me uní 👋</button>
+      </div>
+      <div id="mis-viajes-list"></div>
+    </div>
+
+    <!-- TAB: PERFIL -->
+    <div id="tab-perfil" class="tab-content" style="display:none">
+
+      <!-- Header perfil -->
+      <div class="perfil-header">
+        <button class="perfil-edit-btn" onclick="openEditPerfil()">✏️ Editar</button>
+        <div class="perfil-avatar" id="perfil-emoji-display">😊</div>
+        <div class="perfil-nombre" id="perfil-nombre-text">Mi Perfil</div>
+        <div class="perfil-villa" id="perfil-villa-text">Lampa</div>
+      </div>
+
+      <!-- Role selector -->
+      <div class="perfil-role-section">
+        <div class="perfil-role-label">🔄 Mi modo actual</div>
+        <div class="role-toggle">
+          <button class="role-toggle-btn" id="pt-chofer-btn" onclick="setRole('chofer')">🚗 Chofer</button>
+          <button class="role-toggle-btn" id="pt-pasajero-btn" onclick="setRole('pasajero')">👋 Busco Viaje</button>
+        </div>
+        <p class="role-desc-text" id="perfil-role-desc">Publicás viajes y pasajeros se contactan contigo.</p>
+      </div>
+
+      <!-- Stats chofer -->
+      <div class="stats-block" id="stats-chofer">
+        <div class="stats-block-title">🚗 Como chofer</div>
+        <div class="stat-row">
+          <div class="stat-item">
+            <div class="stat-value yellow" id="st-viajes-publicados">0</div>
+            <div class="stat-label">Viajes publicados</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value yellow" id="st-pasajeros">0</div>
+            <div class="stat-label">Pasajeros transportados</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value yellow" id="st-recuperado">$0</div>
+            <div class="stat-label">Costos recuperados</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats pasajero -->
+      <div class="stats-block" id="stats-pasajero">
+        <div class="stats-block-title">👋 Como pasajero</div>
+        <div class="stat-row">
+          <div class="stat-item">
+            <div class="stat-value orange" id="st-dias-sin-auto">0</div>
+            <div class="stat-label">Días sin usar tu auto</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value orange" id="st-ahorrado">$0</div>
+            <div class="stat-label">Ahorrado en bencina</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value orange" id="st-tiempo">0h</div>
+            <div class="stat-label">Espera de loco evitada</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Menu items -->
+      <div class="menu-item" onclick="showToast('Comparte el link con tus vecinos de WhatsApp')">
+        <div class="menu-item-left">
+          <div class="menu-item-icon">📤</div>
+          <div>
+            <div class="menu-item-text">Invitar vecinos</div>
+            <div class="menu-item-sub">Comparte Altiro en tu grupo de WhatsApp</div>
+          </div>
+        </div>
+        <span style="color:var(--muted)">›</span>
+      </div>
+
+      <div class="menu-item" onclick="showComoFunciona()">
+        <div class="menu-item-left">
+          <div class="menu-item-icon">❓</div>
+          <div>
+            <div class="menu-item-text">¿Cómo funciona?</div>
+            <div class="menu-item-sub">Guía rápida de Altiro</div>
+          </div>
+        </div>
+        <span style="color:var(--muted)">›</span>
+      </div>
+
+      <div class="menu-item" onclick="showToast('Próximamente: notificaciones push')">
+        <div class="menu-item-left">
+          <div class="menu-item-icon">🔔</div>
+          <div>
+            <div class="menu-item-text">Notificaciones</div>
+            <div class="menu-item-sub">Cuando salga un viaje en tu horario</div>
+          </div>
+        </div>
+        <span style="color:var(--muted)">›</span>
+      </div>
+
+      <div class="menu-item" onclick="showToast('¿Problemas? Escríbenos al WhatsApp de soporte')">
+        <div class="menu-item-left">
+          <div class="menu-item-icon">💬</div>
+          <div>
+            <div class="menu-item-text">Soporte</div>
+            <div class="menu-item-sub">Ayuda y contacto</div>
+          </div>
+        </div>
+        <span style="color:var(--muted)">›</span>
+      </div>
+
+      <div class="menu-item" onclick="volverSplash()">
+        <div class="menu-item-left">
+          <div class="menu-item-icon">🚪</div>
+          <div>
+            <div class="menu-item-text">Cerrar sesión</div>
+            <div class="menu-item-sub">Volver a la pantalla de inicio</div>
+          </div>
+        </div>
+        <span style="color:var(--muted)">›</span>
+      </div>
+
+      <p style="text-align:center;color:var(--muted);font-size:12px;margin-top:32px">
+        Altiro v1.1 · Hecho con ❤️ en Lampa
+      </p>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav" id="bottom-nav">
+    <div class="nav-item active" onclick="switchTab('buscar')" id="nav-buscar">
+      <div class="nav-icon">🔍</div>
+      <div class="nav-label">Buscar</div>
+    </div>
+    <div class="nav-item" onclick="switchTab('publicar')" id="nav-publicar">
+      <div class="nav-icon">➕</div>
+      <div class="nav-label">Publicar</div>
+    </div>
+    <div class="nav-item" onclick="switchTab('misviajes')" id="nav-misviajes">
+      <div class="nav-icon">🗓️</div>
+      <div class="nav-label">Mis Viajes</div>
+    </div>
+    <div class="nav-item" onclick="switchTab('perfil')" id="nav-perfil">
+      <div class="nav-icon">👤</div>
+      <div class="nav-label">Perfil</div>
+    </div>
+  </nav>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<!--  MODAL DETALLE VIAJE                  -->
+<!-- ══════════════════════════════════════ -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModalOverlay(event)">
+  <div class="modal-sheet" id="modal-sheet">
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<!--  MODAL EDITAR PERFIL                  -->
+<!-- ══════════════════════════════════════ -->
+<div class="edit-modal" id="edit-modal" onclick="closeEditModalOverlay(event)">
+  <div class="edit-modal-inner">
+    <div class="edit-modal-header">
+      <div class="edit-modal-title">Editar perfil</div>
+      <button class="modal-close" style="position:static" onclick="closeEditPerfil()">✕</button>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">👤 Tu nombre</label>
+      <input class="form-input" id="edit-nombre" placeholder="Ej: Carlos" type="text" />
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">🏘️ Tu villa o sector</label>
+      <input class="form-input" id="edit-villa" placeholder="Ej: Villa Don Gonzalo" type="text" />
+      <p class="form-hint">Visible para otros vecinos — ayuda a coordinar puntos de recogida</p>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">😊 Tu emoji</label>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px">
+        <span style="font-size:24px;cursor:pointer" onclick="selectEmoji('😊')">😊</span>
+        <span style="font-size:24px;cursor:pointer" onclick="selectEmoji('😎')">😎</span>
+        <span style="font-size:24px;cursor:pointer" onclick="selectEmoji('👩')">👩</span>
+        <span style="font-size:24px;cursor:pointer" onclick="selectEmoji('👨‍💼')">👨‍💼</span>
+        <span style="font-size:24px;cursor:pointer" onclick="selectEmoji('👩‍🦱')">👩‍🦱</span>
+        <span style="font-size:24px;cursor:pointer" onclick="selectEmoji('🧔')">🧔</span>
+        <span style="font-size:24px;cursor:pointer" onclick="selectEmoji('👴')">👴</span>
+        <span style="font-size:24px;cursor:pointer" onclick="selectEmoji('👵')">👵</span>
+      </div>
+      <p class="form-hint">Selecciona el que más te represente</p>
+    </div>
+
+    <div class="privacy-notice">
+      <strong>🔒 Tu número de WhatsApp es privado.</strong> No aparece en tu perfil público. Solo se activa cuando alguien presiona "Contactar" en un viaje que publicaste.
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">📱 Tu WhatsApp (privado)</label>
+      <input class="form-input" id="edit-wsp" placeholder="+56 9 XXXX XXXX" type="tel" />
+      <p class="form-hint">Solo para que los pasajeros te contacten — nunca visible públicamente</p>
+    </div>
+
+    <button class="btn btn-primary" onclick="guardarPerfil()" style="margin-top:8px">Guardar cambios</button>
+    <button class="btn btn-ghost" onclick="closeEditPerfil()" style="margin-top:8px">Cancelar</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // ══════════════════════════════════════
+  //  STATE
+  // ══════════════════════════════════════
+  let userRole = 'pasajero';
+  let selectedAsientos = 2;
+  let activeFilter = 'todos';
+  let activeMvTab = 'publicados';
+
+  // ══════════════════════════════════════
+  //  PERFIL (localStorage)
+  // ══════════════════════════════════════
+  const DEFAULT_PERFIL = {
+    nombre: '',
+    villa: 'Lampa',
+    emoji: '😊',
+    wsp: '',
+    editEmoji: '😊'
+  };
+
+  function loadPerfil() {
+    try {
+      const saved = localStorage.getItem('altiro_perfil');
+      return saved ? { ...DEFAULT_PERFIL, ...JSON.parse(saved) } : { ...DEFAULT_PERFIL };
+    } catch { return { ...DEFAULT_PERFIL }; }
+  }
+
+  function savePerfil(p) {
+    try { localStorage.setItem('altiro_perfil', JSON.stringify(p)); } catch {}
+  }
+
+  let perfil = loadPerfil();
+
+  // ══════════════════════════════════════
+  //  VIAJES (localStorage para persistencia)
+  // ══════════════════════════════════════
+  const VIAJES_DEMO = [
+    { id: 1, nombre: 'Carlos M.', emoji: '😎', hora: '06:45', salida: 'Villa Don Gonzalo, Lampa', destino: 'Metro Quilicura', asientos: 3, precio: 1800, wsp: '56912345678', nota: 'Puntual, no fumo en el auto', rating: 4.9, viajesCount: 23, esPropio: false },
+    { id: 2, nombre: 'Patricia V.', emoji: '👩', hora: '07:15', salida: 'Pob. Los Quillayes, Lampa', destino: 'Metro Neptuno', asientos: 2, precio: 1800, wsp: '56987654321', nota: 'Paso por la rotonda de Lampa', rating: 5.0, viajesCount: 8, esPropio: false },
+    { id: 3, nombre: 'Roberto F.', emoji: '🧔', hora: '07:30', salida: 'Centro Lampa', destino: 'Centro Santiago', asientos: 4, precio: 2000, wsp: '56911223344', nota: 'Auto limpio, música a elección', rating: 4.8, viajesCount: 41, esPropio: false },
+    { id: 4, nombre: 'Ana L.', emoji: '👩‍🦱', hora: '17:30', salida: 'Metro Baquedano', destino: 'Lampa Centro', asientos: 3, precio: 1800, wsp: '56955667788', nota: 'Vuelta a Lampa, salgo puntual', rating: 4.7, viajesCount: 15, esPropio: false },
+    { id: 5, nombre: 'Miguel O.', emoji: '👨‍💼', hora: '18:00', salida: 'Alameda con Sta. Rosa', destino: 'Villa Altamira, Lampa', asientos: 2, precio: 1800, wsp: '56944332211', nota: '', rating: 4.9, viajesCount: 31, esPropio: false }
+  ];
+
+  function loadViajes() {
+    try {
+      const saved = localStorage.getItem('altiro_viajes');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        // Merge: keep demo + user's own
+        const userViajes = parsed.filter(v => v.esPropio);
+        return [...userViajes, ...VIAJES_DEMO];
+      }
+    } catch {}
+    return [...VIAJES_DEMO];
+  }
+
+  function saveViajes() {
+    try {
+      const propios = viajes.filter(v => v.esPropio);
+      localStorage.setItem('altiro_viajes', JSON.stringify(propios));
+    } catch {}
+  }
+
+  function loadMisViajes() {
+    try {
+      const saved = localStorage.getItem('altiro_mis_viajes');
+      return saved ? JSON.parse(saved) : { publicados: [], tomados: [] };
+    } catch { return { publicados: [], tomados: [] }; }
+  }
+
+  function saveMisViajes() {
+    try { localStorage.setItem('altiro_mis_viajes', JSON.stringify(misViajes)); } catch {}
+  }
+
+  let viajes = loadViajes();
+  let misViajes = loadMisViajes();
+
+  // ══════════════════════════════════════
+  //  STATS
+  // ══════════════════════════════════════
+  function updateStats() {
+    const pub = misViajes.publicados.length;
+    const tom = misViajes.tomados.length;
+    const pasajerosTotales = misViajes.publicados.reduce((a, v) => a + (v.asientos - (v.asientosLibres || v.asientos)), 0);
+    const recuperado = misViajes.publicados.reduce((a, v) => a + (v.precio * 2), 0); // estimado
+    const ahorrado = tom * 4500; // vs costo individual estimado
+    const tiempoAhorrado = tom * 0.5; // 30 min por viaje
+
+    document.getElementById('st-viajes-publicados').textContent = pub;
+    document.getElementById('st-pasajeros').textContent = pub * 2; // estimado
+    document.getElementById('st-recuperado').textContent = pub > 0 ? '$' + (pub * 4000).toLocaleString('es-CL') : '$0';
+
+    document.getElementById('st-dias-sin-auto').textContent = tom;
+    document.getElementById('st-ahorrado').textContent = tom > 0 ? '$' + ahorrado.toLocaleString('es-CL') : '$0';
+    document.getElementById('st-tiempo').textContent = tiempoAhorrado > 0 ? tiempoAhorrado + 'h' : '0h';
+  }
+
+  // ══════════════════════════════════════
+  //  RENDER PERFIL UI
+  // ══════════════════════════════════════
+  function renderPerfil() {
+    document.getElementById('perfil-emoji-display').textContent = perfil.emoji || '😊';
+    document.getElementById('perfil-nombre-text').textContent = perfil.nombre || 'Mi Perfil';
+    document.getElementById('perfil-villa-text').textContent = perfil.villa || 'Lampa';
+    updateStats();
+    updateRoleUI();
+  }
+
+  // ══════════════════════════════════════
+  //  ROLE SYSTEM
+  // ══════════════════════════════════════
+  function setRole(role) {
+    userRole = role;
+    updateRoleUI();
+    showToast(role === 'chofer' ? '🚗 Modo Chofer activado' : '👋 Modo Pasajero activado');
+  }
+
+  function toggleRoleFromTopbar() {
+    setRole(userRole === 'chofer' ? 'pasajero' : 'chofer');
+  }
+
+  function updateRoleUI() {
+    const isChofer = userRole === 'chofer';
+
+    // Topbar badge
+    const btn = document.getElementById('topbar-role-btn');
+    btn.className = 'topbar-role-btn ' + (isChofer ? 'role-chofer' : 'role-pasajero');
+    document.getElementById('topbar-role-label').textContent = isChofer ? 'Chofer' : 'Pasajero';
+
+    // Bottom nav — publicar only for chofer
+    const navPublicar = document.getElementById('nav-publicar');
+    navPublicar.classList.toggle('hidden', !isChofer);
+
+    // Hero banner
+    const heroBuscar = document.getElementById('hero-buscar');
+    const heroTitle = document.getElementById('hero-buscar-title');
+    if (isChofer) {
+      heroBuscar.className = 'hero-banner chofer-banner';
+      heroBuscar.setAttribute('data-emoji', '🚗');
+      heroTitle.textContent = '¿Alguien va pa\' donde tú vas?';
+    } else {
+      heroBuscar.className = 'hero-banner pasajero-banner';
+      heroBuscar.setAttribute('data-emoji', '🔍');
+      heroTitle.textContent = '¿Pa\' dónde vas hoy?';
+    }
+
+    // Perfil role toggle
+    const ptChofer = document.getElementById('pt-chofer-btn');
+    const ptPasajero = document.getElementById('pt-pasajero-btn');
+    ptChofer.className = 'role-toggle-btn' + (isChofer ? ' active-chofer' : '');
+    ptPasajero.className = 'role-toggle-btn' + (!isChofer ? ' active-pasajero' : '');
+
+    const roleDesc = document.getElementById('perfil-role-desc');
+    roleDesc.textContent = isChofer
+      ? 'Publicás viajes y los pasajeros se contactan contigo por WhatsApp.'
+      : 'Buscás viajes disponibles y te contactás con el chofer.';
+
+    // Mis viajes sub
+    const mvSub = document.getElementById('mv-sub');
+    mvSub.textContent = isChofer
+      ? 'Los viajes que publicaste y tus pasajeros'
+      : 'Los viajes donde te uniste y lo que ahorraste';
+
+    // Si estamos en tab publicar y cambiamos a pasajero, ir a buscar
+    const tabPublicar = document.getElementById('tab-publicar');
+    if (!isChofer && tabPublicar.style.display !== 'none') {
+      switchTab('buscar');
+    }
+  }
+
+  // ══════════════════════════════════════
+  //  RENDER VIAJES
+  // ══════════════════════════════════════
+  function renderViajes(lista) {
+    const container = document.getElementById('viajes-list');
+    if (lista.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon">🚗</div>
+          <div class="empty-title">No hay viajes aún</div>
+          <p class="empty-sub">Sé el primero en publicar un viaje<br>para tus vecinos de Lampa</p>
+        </div>`;
+      return;
+    }
+    container.innerHTML = lista.map(v => `
+      <div class="viaje-card${v.esPropio ? ' mi-viaje-card' : ''}" onclick="openModal(${v.id})">
+        <div class="viaje-card-header">
+          <div class="viaje-hora">${v.hora}</div>
+          <div style="display:flex;align-items:center;gap:8px">
+            ${v.esPropio ? '<span class="badge-nuevo">Tuyo</span>' : ''}
+            <div class="viaje-precio">$${v.precio.toLocaleString('es-CL')}</div>
+          </div>
+        </div>
+        <div class="viaje-ruta">
+          <div>
+            <div class="ruta-dot"></div>
+            <div class="ruta-line"></div>
+            <div class="ruta-dot dest"></div>
+          </div>
+          <div class="ruta-info">
+            <div class="ruta-lugar">${v.salida}</div>
+            <div class="ruta-lugar dest">${v.destino}</div>
+          </div>
+        </div>
+        <div class="viaje-footer">
+          <div class="chofer-info">
+            <div class="chofer-avatar">${v.emoji}</div>
+            <div>
+              <div class="chofer-nombre">${v.nombre}</div>
+              <div class="chofer-rating">⭐ ${v.rating} · ${v.viajesCount} viajes</div>
+            </div>
+          </div>
+          <div class="asientos-badge">
+            <span>💺</span>
+            <span>${v.asientos} libre${v.asientos > 1 ? 's' : ''}</span>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // ══════════════════════════════════════
+  //  MODAL VIAJE
+  // ══════════════════════════════════════
+  function openModal(id) {
+    const v = viajes.find(x => x.id === id);
+    if (!v) return;
+
+    // Ahorro estimado vs ir solo (bencina+peaje estimado $13.000)
+    const ahorroEstimado = 13000 - v.precio;
+
+    document.getElementById('modal-content').innerHTML = `
+      <div class="modal-hora">${v.hora}</div>
+      <p style="color:var(--muted);margin-top:4px;font-size:14px">Hoy · ${v.salida.split(',')[1] ? v.salida.split(',')[1].trim() : 'Lampa'}</p>
+
+      <div class="modal-ruta-full">
+        <div class="modal-ruta-item">
+          <div class="modal-dot"></div>
+          <div>
+            <div class="modal-lugar">${v.salida}</div>
+            <div class="modal-sublabel">Punto de salida</div>
+          </div>
+        </div>
+        <div class="modal-ruta-item">
+          <div class="modal-dot dest"></div>
+          <div>
+            <div class="modal-lugar">${v.destino}</div>
+            <div class="modal-sublabel">Destino</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-tile">
+          <div class="info-tile-label">Tu costo</div>
+          <div class="info-tile-value green">$${v.precio.toLocaleString('es-CL')}</div>
+        </div>
+        <div class="info-tile">
+          <div class="info-tile-label">Asientos libres</div>
+          <div class="info-tile-value orange">${v.asientos} 💺</div>
+        </div>
+        <div class="info-tile">
+          <div class="info-tile-label">Chofer</div>
+          <div class="info-tile-value" style="font-size:15px">${v.nombre}</div>
+        </div>
+        <div class="info-tile">
+          <div class="info-tile-label">Rating</div>
+          <div class="info-tile-value">⭐ ${v.rating}</div>
+        </div>
+      </div>
+
+      <div style="background:rgba(232,255,71,0.08);border:1px solid rgba(232,255,71,0.2);border-radius:12px;padding:14px 16px;margin-bottom:16px;display:flex;align-items:center;gap:12px">
+        <span style="font-size:20px">💸</span>
+        <div>
+          <div style="font-size:13px;font-weight:700;color:var(--accent)">Ahorrás ~$${ahorroEstimado.toLocaleString('es-CL')} vs ir solo</div>
+          <div style="font-size:12px;color:var(--muted)">Estimado vs bencina y peajes propios</div>
+        </div>
+      </div>
+
+      ${v.nota ? `<div style="background:var(--surface2);border-radius:12px;padding:14px;margin-bottom:16px;font-size:14px;color:var(--muted)">
+        📝 "${escapeHtml(v.nota)}"
+      </div>` : ''}
+
+      ${v.esPropio ? `
+        <div style="background:rgba(232,255,71,0.08);border:1px solid rgba(232,255,71,0.2);border-radius:12px;padding:16px;text-align:center">
+          <div style="font-size:14px;color:var(--accent);font-weight:700">✓ Este es tu viaje</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:4px">Los pasajeros te escribirán por WhatsApp cuando quieran unirse</div>
+        </div>
+      ` : `
+        <button class="whatsapp-btn" onclick="contactarChofer('${escapeAttr(v.wsp)}','${escapeAttr(v.nombre)}','${v.hora}','${escapeAttr(v.destino)}','${v.precio}')">
+          <span style="font-size:20px">💬</span>
+          Contactar a ${escapeHtml(v.nombre.split(' ')[0])} por WhatsApp
+        </button>
+        <p style="text-align:center;font-size:12px;color:var(--muted);margin-top:12px">
+          Coordiná el punto de recogida directamente con el chofer
+        </p>
+      `}
+    `;
+    document.getElementById('modal-overlay').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('modal-overlay').classList.remove('open');
+  }
+
+  function closeModalOverlay(e) {
+    if (e.target === document.getElementById('modal-overlay')) closeModal();
+  }
+
+  // ══════════════════════════════════════
+  //  WHATSAPP
+  // ══════════════════════════════════════
+  function contactarChofer(wsp, nombre, hora, destino, precio) {
+    const primerNombre = nombre.split(' ')[0];
+    const msg = 'Hola ' + primerNombre + '! Te escribo desde Altiro 🚗⚡\n\nVi tu viaje de las ' + hora + ' hacia ' + destino + ' y me interesa unirme.\n\n¿Podemos coordinar el punto de recogida?\n\nGracias!';
+    window.open('https://wa.me/' + wsp + '?text=' + encodeURIComponent(msg), '_blank');
+    closeModal();
+    // Registrar como viaje tomado
+    const v = viajes.find(x => x.wsp === wsp);
+    if (v && !misViajes.tomados.find(t => t.id === v.id)) {
+      misViajes.tomados.push(v);
+      saveMisViajes();
+      updateStats();
+    }
+  }
+
+  // ══════════════════════════════════════
+  //  FILTROS
+  // ══════════════════════════════════════
+  function filtrar(el, tipo) {
+    document.querySelectorAll('.filtro-chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    activeFilter = tipo;
+    let filtrados = [...viajes];
+    if (tipo === 'manana') filtrados = viajes.filter(v => {
+      const h = parseInt(v.hora.split(':')[0]);
+      return h >= 5 && h < 13;
+    });
+    if (tipo === 'tarde') filtrados = viajes.filter(v => {
+      const h = parseInt(v.hora.split(':')[0]);
+      return h >= 13;
+    });
+    if (tipo === 'metro') filtrados = viajes.filter(v => v.destino.toLowerCase().includes('metro'));
+    if (tipo === 'centro') filtrados = viajes.filter(v =>
+      v.destino.toLowerCase().includes('centro') ||
+      v.destino.toLowerCase().includes('alameda') ||
+      v.destino.toLowerCase().includes('italia')
+    );
+    renderViajes(filtrados);
+  }
+
+  // ══════════════════════════════════════
+  //  PUBLICAR
+  // ══════════════════════════════════════
+  function selectAsientos(n, el) {
+    document.querySelectorAll('.asiento-btn').forEach(b => b.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedAsientos = n;
+  }
+
+  function publicarViaje() {
+    const salida = document.getElementById('pub-salida').value.trim();
+    const destino = document.getElementById('pub-destino').value;
+    const hora = document.getElementById('pub-hora').value;
+    const precio = parseInt(document.getElementById('pub-precio').value);
+    const nota = document.getElementById('pub-nota').value.trim();
+
+    if (!salida || !destino) {
+      showToast('⚠️ Completa punto de salida y destino');
+      return;
+    }
+    if (!hora) {
+      showToast('⚠️ Selecciona la hora del viaje');
+      return;
+    }
+
+    // Usar datos del perfil, o pedir si no tiene
+    const nombreChofer = perfil.nombre || 'Vecino';
+    const wspChofer = perfil.wsp;
+
+    if (!wspChofer) {
+      showToast('⚠️ Agrega tu WhatsApp en el perfil primero');
+      switchTab('perfil');
+      setTimeout(() => openEditPerfil(), 400);
+      return;
+    }
+
+    // Validar que wsp tenga al menos 9 dígitos
+    const wspLimpio = wspChofer.replace(/\D/g, '');
+    if (wspLimpio.length < 9) {
+      showToast('⚠️ Tu WhatsApp en el perfil no es válido');
+      return;
+    }
+
+    const btnPublicar = document.getElementById('btn-publicar');
+    btnPublicar.textContent = '⏳ Publicando...';
+    btnPublicar.disabled = true;
+
+    setTimeout(() => {
+      const nuevo = {
+        id: Date.now(),
+        nombre: nombreChofer,
+        emoji: perfil.emoji || '😊',
+        hora, salida, destino,
+        asientos: selectedAsientos,
+        precio, wsp: wspLimpio, nota,
+        rating: 5.0, viajesCount: 0,
+        esPropio: true
+      };
+
+      viajes.unshift(nuevo);
+      misViajes.publicados.unshift(nuevo);
+      saveViajes();
+      saveMisViajes();
+      updateStats();
+
+      btnPublicar.textContent = '⚡ Publicar viaje';
+      btnPublicar.disabled = false;
+
+      document.getElementById('form-publicar').style.display = 'none';
+      document.getElementById('pub-success').classList.add('visible');
+    }, 600);
+  }
+
+  function resetPublicar() {
+    document.getElementById('form-publicar').style.display = 'block';
+    document.getElementById('pub-success').classList.remove('visible');
+    document.getElementById('pub-salida').value = '';
+    document.getElementById('pub-destino').value = '';
+    document.getElementById('pub-hora').value = '07:00';
+    document.getElementById('pub-nota').value = '';
+    selectedAsientos = 2;
+    document.querySelectorAll('.asiento-btn').forEach((b, i) => {
+      b.classList.toggle('selected', i === 1);
+    });
+  }
+
+  // ══════════════════════════════════════
+  //  MIS VIAJES
+  // ══════════════════════════════════════
+  let activeMvTabState = 'publicados';
+
+  function switchMvTab(tab) {
+    activeMvTabState = tab;
+    document.getElementById('mv-tab-publicados').className = 'mv-tab' + (tab === 'publicados' ? ' active' : '');
+    document.getElementById('mv-tab-tomados').className = 'mv-tab' + (tab === 'tomados' ? ' active' : '');
+    renderMisViajes();
+  }
+
+  function renderMisViajes() {
+    const container = document.getElementById('mis-viajes-list');
+    const lista = misViajes[activeMvTabState] || [];
+
+    if (lista.length === 0) {
+      const esPublicados = activeMvTabState === 'publicados';
+      container.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon">${esPublicados ? '🚗' : '👋'}</div>
+          <div class="empty-title">${esPublicados ? 'Sin viajes publicados' : 'Sin viajes tomados'}</div>
+          <p class="empty-sub">${esPublicados
+            ? 'Publica tu primer viaje<br>y tus vecinos se coordinarán contigo'
+            : 'Únete al viaje de un vecino<br>desde la pestaña Buscar'
+          }</p>
+        </div>`;
+      return;
+    }
+
+    container.innerHTML = lista.map(v => `
+      <div class="viaje-card${activeMvTabState === 'publicados' ? '' : ' mi-viaje-card'}">
+        <div class="viaje-card-header">
+          <div class="viaje-hora">${v.hora}</div>
+          <div class="viaje-precio">$${v.precio.toLocaleString('es-CL')}/pax</div>
+        </div>
+        <div style="font-size:14px;color:var(--muted);margin-bottom:10px">
+          📍 ${escapeHtml(v.salida)} → ${escapeHtml(v.destino)}
+        </div>
+        <div style="font-size:13px;font-weight:600;color:${activeMvTabState === 'publicados' ? 'var(--accent)' : 'var(--accent2)'}">
+          ${activeMvTabState === 'publicados'
+            ? '✓ Publicado · ' + v.asientos + ' asiento' + (v.asientos > 1 ? 's' : '')
+            : '✓ Te uniste · Con ' + escapeHtml(v.nombre)
+          }
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // ══════════════════════════════════════
+  //  EDIT PERFIL
+  // ══════════════════════════════════════
+  let editEmojiTemp = '';
+
+  function openEditPerfil() {
+    editEmojiTemp = perfil.emoji || '😊';
+    document.getElementById('edit-nombre').value = perfil.nombre || '';
+    document.getElementById('edit-villa').value = perfil.villa || '';
+    document.getElementById('edit-wsp').value = perfil.wsp || '';
+    document.getElementById('edit-modal').classList.add('open');
+  }
+
+  function closeEditPerfil() {
+    document.getElementById('edit-modal').classList.remove('open');
+  }
+
+  function closeEditModalOverlay(e) {
+    if (e.target === document.getElementById('edit-modal')) closeEditPerfil();
+  }
+
+  function selectEmoji(emoji) {
+    editEmojiTemp = emoji;
+    showToast(emoji + ' seleccionado');
+  }
+
+  function guardarPerfil() {
+    const nombre = document.getElementById('edit-nombre').value.trim();
+    const villa = document.getElementById('edit-villa').value.trim();
+    const wsp = document.getElementById('edit-wsp').value.trim().replace(/\D/g, '');
+
+    if (wsp && wsp.length < 9) {
+      showToast('⚠️ Ingresa un número de WhatsApp válido');
+      return;
+    }
+
+    perfil = {
+      nombre: nombre || perfil.nombre,
+      villa: villa || perfil.villa || 'Lampa',
+      emoji: editEmojiTemp || perfil.emoji,
+      wsp: wsp || perfil.wsp
+    };
+
+    savePerfil(perfil);
+    renderPerfil();
+    closeEditPerfil();
+    showToast('✓ Perfil actualizado');
+  }
+
+  // ══════════════════════════════════════
+  //  NAVEGACIÓN
+  // ══════════════════════════════════════
+  function switchTab(tab) {
+    // Si pasajero intenta ir a publicar, redirect
+    if (tab === 'publicar' && userRole !== 'chofer') {
+      showToast('Cambia a modo Chofer para publicar');
+      return;
+    }
+    document.querySelectorAll('.tab-content').forEach(t => t.style.display = 'none');
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('tab-' + tab).style.display = 'block';
+    const navItem = document.getElementById('nav-' + tab);
+    if (navItem) navItem.classList.add('active');
+    if (tab === 'misviajes') renderMisViajes();
+    if (tab === 'buscar') {
+      const chip = document.querySelector('.filtro-chip.active');
+      if (!chip) filtrar(document.querySelector('.filtro-chip'), 'todos');
+      else renderViajes(viajes);
+    }
+    if (tab === 'perfil') renderPerfil();
+  }
+
+  function goToApp(role) {
+    userRole = role;
+    document.getElementById('splash').classList.remove('active');
+    document.getElementById('app').classList.add('active');
+    updateRoleUI();
+    renderPerfil();
+    renderViajes(viajes);
+    if (role === 'chofer') {
+      // Si tiene perfil completo, ir a publicar; si no, mostrar perfil primero
+      if (!perfil.nombre || !perfil.wsp) {
+        switchTab('perfil');
+        showToast('Completa tu perfil para publicar 👆');
+      } else {
+        switchTab('publicar');
+      }
+    } else {
+      switchTab('buscar');
+    }
+  }
+
+  function volverSplash() {
+    document.getElementById('app').classList.remove('active');
+    document.getElementById('splash').classList.add('active');
+  }
+
+  // ══════════════════════════════════════
+  //  COMO FUNCIONA
+  // ══════════════════════════════════════
+  function showComoFunciona() {
+    // Si estamos en app, ocultar app
+    document.getElementById('app').classList.remove('active');
+    document.getElementById('splash').classList.remove('active');
+    document.getElementById('como-funciona').classList.add('active');
+  }
+
+  function hideComoFunciona() {
+    document.getElementById('como-funciona').classList.remove('active');
+    // Volver a donde estábamos
+    if (document.getElementById('app').style.display === 'flex' ||
+        document.querySelectorAll('.tab-content.active').length > 0) {
+      document.getElementById('app').classList.add('active');
+    } else {
+      document.getElementById('splash').classList.add('active');
+    }
+  }
+
+  // ══════════════════════════════════════
+  //  TOAST
+  // ══════════════════════════════════════
+  let toastTimer;
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  // ══════════════════════════════════════
+  //  UTILS
+  // ══════════════════════════════════════
+  function escapeHtml(str) {
+    if (!str) return '';
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function escapeAttr(str) {
+    if (!str) return '';
+    return str.replace(/'/g, "\\'");
+  }
+
+  // ══════════════════════════════════════
+  //  INIT
+  // ══════════════════════════════════════
+  renderViajes(viajes);
+</script>
+</body>
+</html>
