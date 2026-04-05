@@ -562,6 +562,7 @@
   let userRole = 'pasajero';
   let selectedAsientos = 2;
   let selectedFecha = null;
+  let selectedFechas = [];
   let activeFilter = 'todos';
   let activeMvTabState = 'publicados';
   let editarViajeId = null;
@@ -684,7 +685,7 @@
   }
 
   async function publicarViaje() {
-    if (!selectedFecha) { showToast('⚠️ Selecciona la fecha del viaje', true); return; }
+    if (selectedFechas.length === 0) { showToast('⚠️ Selecciona al menos un día', true); return; }
     const salida = document.getElementById('pub-salida').value.trim();
     const destino = document.getElementById('pub-destino').value.trim();
     const hora = document.getElementById('pub-hora').value;
@@ -697,18 +698,23 @@
     const btn = document.getElementById('btn-publicar');
     btn.textContent = '⏳ Publicando...'; btn.disabled = true;
 
-    const { data, error } = await sb.from('viajes').insert([{
+    // Crear un viaje por cada fecha seleccionada
+    const rows = selectedFechas.map(fecha => ({
       user_id: currentUser.id,
       nombre: perfil.nombre || 'Vecino',
       emoji: perfil.emoji || '😊',
       hora, salida, destino,
       asientos: selectedAsientos,
-      precio, wsp: perfil.wsp,
-      nota, rating: 5.0,
+      precio,
+      wsp: perfil.wsp,
+      nota,
+      rating: 5.0,
       viajes_count: 0,
       activo: true,
-      fecha: selectedFecha
-    }]).select();
+      fecha
+    }));
+
+    const { error } = await sb.from('viajes').insert(rows);
 
     btn.textContent = '⚡ Publicar viaje'; btn.disabled = false;
 
@@ -740,7 +746,7 @@
   }
 
   // ══════════════════════════════════════
-  //  CALENDAR
+  //  CALENDAR — selección múltiple L-D
   // ══════════════════════════════════════
   function buildCalendar() {
     const container = document.getElementById('calendar-container');
@@ -748,10 +754,12 @@
     const hoy = new Date();
     hoy.setHours(0,0,0,0);
     const dias = ['Do','Lu','Ma','Mi','Ju','Vi','Sa'];
-    let html = '<div class="calendar-grid">';
+
+    let html = '<div style="font-size:12px;color:var(--muted);margin-bottom:8px">Toca los días que quieras — puedes seleccionar varios</div>';
+    html += '<div class="calendar-grid">';
     dias.forEach(d => { html += `<div class="cal-day-label">${d}</div>`; });
 
-    // Generar días de hoy hasta 14 días después, solo L-V
+    // Generar 14 días desde hoy
     const fechas = [];
     for (let i = 0; i <= 13; i++) {
       const d = new Date(hoy);
@@ -759,33 +767,47 @@
       fechas.push(d);
     }
 
-    // Necesitamos llenar los espacios del grid según día de semana del primer día
-    const primerDia = fechas[0].getDay(); // 0=Dom
+    // Espacios vacíos antes del primer día
+    const primerDia = fechas[0].getDay();
     for (let i = 0; i < primerDia; i++) {
       html += `<button class="cal-day" disabled></button>`;
     }
 
     fechas.forEach(fecha => {
-      const dow = fecha.getDay();
-      const esFinSemana = dow === 0 || dow === 6;
       const iso = fecha.toISOString().split('T')[0];
       const dia = fecha.getDate();
       const esHoy = fecha.getTime() === hoy.getTime();
-      if (esFinSemana) {
-        html += `<button class="cal-day weekend" disabled>${dia}</button>`;
-      } else {
-        html += `<button class="cal-day${esHoy ? ' today' : ''}" onclick="seleccionarFecha('${iso}', this)">${dia}</button>`;
-      }
+      html += `<button class="cal-day${esHoy ? ' today' : ''}" onclick="toggleFecha('${iso}', this)">${dia}</button>`;
     });
 
     html += '</div>';
+    // Resumen de fechas seleccionadas
+    html += '<div id="fechas-seleccionadas-label" style="margin-top:10px;font-size:13px;color:var(--accent);font-weight:600;min-height:20px"></div>';
     container.innerHTML = html;
+    selectedFechas = [];
   }
 
-  function seleccionarFecha(iso, el) {
-    selectedFecha = iso;
-    document.querySelectorAll('.cal-day').forEach(b => b.classList.remove('selected'));
-    el.classList.add('selected');
+  function toggleFecha(iso, el) {
+    const idx = selectedFechas.indexOf(iso);
+    if (idx === -1) {
+      selectedFechas.push(iso);
+      el.classList.add('selected');
+    } else {
+      selectedFechas.splice(idx, 1);
+      el.classList.remove('selected');
+    }
+    // Actualizar label resumen
+    const label = document.getElementById('fechas-seleccionadas-label');
+    if (label) {
+      if (selectedFechas.length === 0) {
+        label.textContent = '';
+      } else {
+        const nombres = selectedFechas.slice().sort().map(f => formatFecha(f)).join(', ');
+        label.textContent = '✓ ' + selectedFechas.length + ' día' + (selectedFechas.length > 1 ? 's' : '') + ': ' + nombres;
+      }
+    }
+    // Compatibilidad con código anterior
+    selectedFecha = selectedFechas.length > 0 ? selectedFechas[0] : null;
   }
 
   function formatFecha(iso) {
@@ -940,6 +962,7 @@
     document.getElementById('pub-nota').value = '';
     selectedAsientos = 2;
     selectedFecha = null;
+    selectedFechas = [];
     document.querySelectorAll('#pub-asientos-grid .asiento-btn').forEach((b,i) => b.classList.toggle('selected', i===1));
     buildCalendar();
   }
