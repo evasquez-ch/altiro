@@ -1217,15 +1217,8 @@
 
         <div class="form-group">
           <label class="form-label">🏁 Destino</label>
-          <select class="form-select" id="pub-destino">
-            <option value="">Selecciona destino</option>
-            <option value="Metro Neptuno">Metro Neptuno (L2)</option>
-            <option value="Metro Quilicura">Metro Quilicura (L2)</option>
-            <option value="Metro Baquedano">Metro Baquedano (L5)</option>
-            <option value="Plaza Italia">Plaza Italia</option>
-            <option value="Centro Santiago">Centro Santiago</option>
-            <option value="Alameda">Alameda</option>
-          </select>
+          <input class="form-input" id="pub-destino" placeholder="Ej: Metro Quilicura, Centro Santiago..." type="text" />
+          <p class="form-hint">Escribe el destino exacto de tu viaje</p>
         </div>
 
         <div class="form-row">
@@ -1236,10 +1229,10 @@
           <div class="form-group">
             <label class="form-label">💰 Por pasajero</label>
             <select class="form-select" id="pub-precio">
-              <option value="1500">$1.500</option>
-              <option value="1800" selected>$1.800</option>
-              <option value="2000">$2.000</option>
-              <option value="2500">$2.500</option>
+              <option value="1500">$1.500 (Lo Echevers, Lo Pinto)</option>
+              <option value="1800" selected>$1.800 (destinos locomoción tradicional)</option>
+              <option value="2000">$2.000 (anillo Vespucio)</option>
+              <option value="2500">$2.500 (comunas lejanas)</option>
             </select>
           </div>
         </div>
@@ -1256,7 +1249,7 @@
 
         <div class="form-group">
           <label class="form-label">📝 Nota para los pasajeros (opcional)</label>
-          <input class="form-input" id="pub-nota" placeholder="Ej: Paso por Villa Don Gonzalo" type="text" />
+          <input class="form-input" id="pub-nota" placeholder="Describe tu ruta con más detalle" type="text" />
         </div>
 
         <div class="privacy-notice">
@@ -1493,6 +1486,37 @@
   </div>
 </div>
 
+<!-- ══════════════════════════════════════ -->
+<!--  MODAL EDITAR VIAJE                   -->
+<!-- ══════════════════════════════════════ -->
+<div class="edit-modal" id="editar-viaje-modal" onclick="closeEditarViajeOverlay(event)">
+  <div class="edit-modal-inner">
+    <div class="edit-modal-header">
+      <div class="edit-modal-title">Editar viaje</div>
+      <button class="modal-close" style="position:static" onclick="cerrarEditarViaje()">✕</button>
+    </div>
+
+    <div style="background:var(--surface2);border-radius:12px;padding:14px;margin-bottom:20px;font-size:13px;color:var(--muted);line-height:1.5">
+      Actualiza los asientos disponibles cada vez que acuerdes un viaje por WhatsApp con un pasajero.
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">💺 Asientos disponibles</label>
+      <div class="asientos-grid" id="editar-asientos-grid">
+        <button class="asiento-btn" onclick="selectEditAsientos(0,this)">0</button>
+        <button class="asiento-btn" onclick="selectEditAsientos(1,this)">1</button>
+        <button class="asiento-btn" onclick="selectEditAsientos(2,this)">2</button>
+        <button class="asiento-btn" onclick="selectEditAsientos(3,this)">3</button>
+        <button class="asiento-btn" onclick="selectEditAsientos(4,this)">4</button>
+      </div>
+      <p class="form-hint">Si quedan 0 asientos tu viaje se marcará como completo</p>
+    </div>
+
+    <button class="btn btn-primary" onclick="guardarEditarViaje()" style="margin-top:8px">Guardar cambios</button>
+    <button class="btn btn-ghost" onclick="cerrarEditarViaje()" style="margin-top:8px">Cancelar</button>
+  </div>
+</div>
+
 <!-- TOAST -->
 <div class="toast" id="toast"></div>
 
@@ -1532,31 +1556,17 @@
   // ══════════════════════════════════════
   //  VIAJES (localStorage para persistencia)
   // ══════════════════════════════════════
-  const VIAJES_DEMO = [
-    { id: 1, nombre: 'Carlos M.', emoji: '😎', hora: '06:45', salida: 'Villa Don Gonzalo, Lampa', destino: 'Metro Quilicura', asientos: 3, precio: 1800, wsp: '56912345678', nota: 'Puntual, no fumo en el auto', rating: 4.9, viajesCount: 23, esPropio: false },
-    { id: 2, nombre: 'Patricia V.', emoji: '👩', hora: '07:15', salida: 'Pob. Los Quillayes, Lampa', destino: 'Metro Neptuno', asientos: 2, precio: 1800, wsp: '56987654321', nota: 'Paso por la rotonda de Lampa', rating: 5.0, viajesCount: 8, esPropio: false },
-    { id: 3, nombre: 'Roberto F.', emoji: '🧔', hora: '07:30', salida: 'Centro Lampa', destino: 'Centro Santiago', asientos: 4, precio: 2000, wsp: '56911223344', nota: 'Auto limpio, música a elección', rating: 4.8, viajesCount: 41, esPropio: false },
-    { id: 4, nombre: 'Ana L.', emoji: '👩‍🦱', hora: '17:30', salida: 'Metro Baquedano', destino: 'Lampa Centro', asientos: 3, precio: 1800, wsp: '56955667788', nota: 'Vuelta a Lampa, salgo puntual', rating: 4.7, viajesCount: 15, esPropio: false },
-    { id: 5, nombre: 'Miguel O.', emoji: '👨‍💼', hora: '18:00', salida: 'Alameda con Sta. Rosa', destino: 'Villa Altamira, Lampa', asientos: 2, precio: 1800, wsp: '56944332211', nota: '', rating: 4.9, viajesCount: 31, esPropio: false }
-  ];
-
   function loadViajes() {
     try {
       const saved = localStorage.getItem('altiro_viajes');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        // Merge: keep demo + user's own
-        const userViajes = parsed.filter(v => v.esPropio);
-        return [...userViajes, ...VIAJES_DEMO];
-      }
+      if (saved) return JSON.parse(saved);
     } catch {}
-    return [...VIAJES_DEMO];
+    return [];
   }
 
   function saveViajes() {
     try {
-      const propios = viajes.filter(v => v.esPropio);
-      localStorage.setItem('altiro_viajes', JSON.stringify(propios));
+      localStorage.setItem('altiro_viajes', JSON.stringify(viajes));
     } catch {}
   }
 
@@ -1929,7 +1939,7 @@
     document.getElementById('pub-hora').value = '07:00';
     document.getElementById('pub-nota').value = '';
     selectedAsientos = 2;
-    document.querySelectorAll('.asiento-btn').forEach((b, i) => {
+    document.querySelectorAll('#form-publicar .asiento-btn').forEach((b, i) => {
       b.classList.toggle('selected', i === 1);
     });
   }
@@ -1973,11 +1983,17 @@
         <div style="font-size:14px;color:var(--muted);margin-bottom:10px">
           📍 ${escapeHtml(v.salida)} → ${escapeHtml(v.destino)}
         </div>
-        <div style="font-size:13px;font-weight:600;color:${activeMvTabState === 'publicados' ? 'var(--accent)' : 'var(--accent2)'}">
-          ${activeMvTabState === 'publicados'
-            ? '✓ Publicado · ' + v.asientos + ' asiento' + (v.asientos > 1 ? 's' : '')
-            : '✓ Te uniste · Con ' + escapeHtml(v.nombre)
-          }
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div style="font-size:13px;font-weight:600;color:${activeMvTabState === 'publicados' ? 'var(--accent)' : 'var(--accent2)'}">
+            ${activeMvTabState === 'publicados'
+              ? '✓ Publicado · ' + v.asientos + ' asiento' + (v.asientos > 1 ? 's libre' : ' libre') + (v.asientos > 1 ? 's' : '')
+              : '✓ Te uniste · Con ' + escapeHtml(v.nombre)
+            }
+          </div>
+          ${activeMvTabState === 'publicados' ? `
+          <button onclick="abrirEditarViaje(${v.id})" style="background:var(--surface2);border:1px solid var(--border);color:var(--muted);padding:6px 12px;border-radius:8px;font-family:var(--font-body);font-size:12px;font-weight:600;cursor:pointer;">
+            ✏️ Editar asientos
+          </button>` : ''}
         </div>
       </div>
     `).join('');
@@ -2124,6 +2140,54 @@
   function escapeAttr(str) {
     if (!str) return '';
     return str.replace(/'/g, "\\'");
+  }
+
+  // ══════════════════════════════════════
+  //  EDITAR VIAJE
+  // ══════════════════════════════════════
+  let editarViajeId = null;
+  let editarAsientosTemp = 1;
+
+  function abrirEditarViaje(id) {
+    const v = viajes.find(x => x.id === id);
+    if (!v) return;
+    editarViajeId = id;
+    editarAsientosTemp = v.asientos;
+    // Marcar asiento actual
+    document.querySelectorAll('#editar-asientos-grid .asiento-btn').forEach((btn, i) => {
+      btn.classList.toggle('selected', i === v.asientos);
+    });
+    document.getElementById('editar-viaje-modal').classList.add('open');
+  }
+
+  function selectEditAsientos(n, el) {
+    document.querySelectorAll('#editar-asientos-grid .asiento-btn').forEach(b => b.classList.remove('selected'));
+    el.classList.add('selected');
+    editarAsientosTemp = n;
+  }
+
+  function guardarEditarViaje() {
+    if (editarViajeId === null) return;
+    // Actualizar en viajes
+    const idx = viajes.findIndex(x => x.id === editarViajeId);
+    if (idx !== -1) viajes[idx].asientos = editarAsientosTemp;
+    // Actualizar en misViajes
+    const idx2 = misViajes.publicados.findIndex(x => x.id === editarViajeId);
+    if (idx2 !== -1) misViajes.publicados[idx2].asientos = editarAsientosTemp;
+    saveViajes();
+    saveMisViajes();
+    cerrarEditarViaje();
+    renderMisViajes();
+    showToast(editarAsientosTemp === 0 ? '✓ Viaje marcado como completo' : '✓ Asientos actualizados: ' + editarAsientosTemp + ' libre' + (editarAsientosTemp > 1 ? 's' : ''));
+  }
+
+  function cerrarEditarViaje() {
+    document.getElementById('editar-viaje-modal').classList.remove('open');
+    editarViajeId = null;
+  }
+
+  function closeEditarViajeOverlay(e) {
+    if (e.target === document.getElementById('editar-viaje-modal')) cerrarEditarViaje();
   }
 
   // ══════════════════════════════════════
